@@ -1,16 +1,18 @@
-/* store.js — state outside React: persistence (shared db or local), the
+import { useSyncExternalStore } from 'react';
+import { read, subscribe, uid, write } from '../studio/index.js';
+import { FM_LABEL, clone, findCase, findVariant, judgePrompt, stats } from './domain.js';
+import { demoData } from './demo.js';
+
+/* store.js — state outside React: persistence (the shared studio store), the
    sampling capability, and the run engine. Components subscribe through
    useSyncExternalStore, so every write lands in one place. */
 
-const LS_KEY = 'verdict:v2';
 const LS_THEME = 'verdict:theme';
 
 const Store = {
-  state: { W: null, runs: {}, running: null, live: null, sample: undefined, downloads: null, shared: false, ready: false },
+  state: { W: null, runs: {}, running: null, live: null, sample: undefined, downloads: null, ready: false },
   listeners: new Set(),
-  db: null,
-  queues: {},
-  timers: {},
+  saving: false,
 
   subscribe(fn) { Store.listeners.add(fn); return () => Store.listeners.delete(fn); },
   snapshot() { return Store.state; },
@@ -18,25 +20,16 @@ const Store = {
   touch() { Store.set({}); },
 
   /* ---- persistence ---- */
-  localLoad() {
-    try {
-      const j = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-      if (j && j.W) return { W: j.W, runs: j.runs || {} };
-    } catch (e) { /* ignore */ }
-    return null;
+  load() {
+    const saved = read('evals');
+    if (saved) return saved;
+    const d = demoData();
+    return write('evals', { W: d.W, runs: d.RUNS });
   },
-  localSave() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify({ W: Store.state.W, runs: Store.state.runs })); } catch (e) { /* quota */ }
-  },
-  enqueue(path, fn) {
-    const p = (Store.queues[path] || Promise.resolve()).then(fn).catch(e => {
-      console.error(e);
-      toast(e && (e.code === 'permission_denied' || e.code === 'not_granted')
-        ? 'You have view-only access, so this change wasn’t saved.'
-        : 'A change didn’t save.');
-    });
-    Store.queues[path] = p;
-    return p;
+  save(note) {
+    Store.saving = true;
+    write('evals', { W: Store.state.W, runs: Store.state.runs }, note);
+    Store.saving = false;
   },
 
   /* Mutate the workspace: pass a function that edits a draft. */
@@ -44,104 +37,25 @@ const Store = {
     const W = clone(Store.state.W);
     fn(W);
     Store.set({ W });
-    if (Store.db) {
-      clearTimeout(Store.timers.W);
-      Store.timers.W = setTimeout(() => {
-        const body = clone(Store.state.W);
-        Store.enqueue('workspace/main', () => Store.db.doc('workspace/main').set(body));
-      }, 250);
-    } else Store.localSave();
+    Store.save();
   },
-  putRun(run, immediate) {
-    const runs = { ...Store.state.runs, [run.id]: run };
-    Store.set({ runs });
-    if (!Store.db) { Store.localSave(); return; }
-    const go = () => { const b = clone(run); Store.enqueue('runs/' + run.id, () => Store.db.doc('runs/' + run.id).set(b)); };
-    clearTimeout(Store.timers[run.id]);
-    if (immediate) go(); else Store.timers[run.id] = setTimeout(go, 1200);
+  putRun(run, finished) {
+    Store.set({ runs: { ...Store.state.runs, [run.id]: run } });
+    Store.save(finished && run.status === 'done' ? 'Finished an AI quality run' : undefined);
   },
   dropRun(id) {
     const runs = { ...Store.state.runs };
     delete runs[id];
     Store.set({ runs });
-    if (Store.db) Store.enqueue('runs/' + id, () => Store.db.doc('runs/' + id).delete());
-    else Store.localSave();
+    Store.save('Deleted an AI quality run');
   },
 
-  /* ---- sampling ---- */
-  async sample() {
-    if (Store.state.sample !== undefined) return Store.state.sample;
-    let s = null;
-    if (window.claude && typeof window.claude.use === 'function') {
-      try { s = await window.claude.use('sample'); } catch (e) { s = null; }
-    }
-    Store.set({ sample: s });
-    return s;
-  },
+  /* ---- sampling: live runs need a model, which the published site does not have ---- */
+  async sample() { return Store.state.sample ?? null; },
 
-  /* ---- boot ---- */
-  async init() {
-    let db = null;
-    if (window.claude && typeof window.claude.use === 'function') {
-      try {
-        db = await Promise.race([window.claude.use('db'), new Promise(r => setTimeout(() => r(null), 6000))]);
-      } catch (e) { db = null; }
-      window.claude.use('downloads').then(d => Store.set({ downloads: d })).catch(() => {});
-      Store.sample();
-    } else {
-      Store.set({ sample: null });
-    }
-
-    const offline = () => {
-      const local = Store.localLoad();
-      if (local) Store.set({ ...local, ready: true });
-      else { const d = demoData(); Store.set({ W: d.W, runs: d.RUNS, ready: true }); Store.localSave(); }
-    };
-
-    if (!db) { offline(); return; }
-    Store.db = db;
-    Store.set({ shared: true });
-    let gotW = false, gotR = false, seeded = false;
-    const fail = err => {
-      console.error(err);
-      if (!gotW || !gotR) {
-        Store.db = null;
-        Store.set({ shared: false });
-        offline();
-        toast('Shared storage isn’t available here, so changes stay in this browser.');
-      }
-    };
-    const ready = async () => {
-      if (!gotW || !gotR) return;
-      if (!Store.state.W && !seeded) {
-        seeded = true;
-        const d = demoData();
-        Store.set({ W: d.W, runs: d.RUNS, ready: true });
-        try {
-          await db.doc('workspace/main').set(clone(d.W));
-          for (const r of Object.values(d.RUNS)) await db.doc('runs/' + r.id).set(clone(r));
-        } catch (e) {
-          console.error(e);
-          toast('The sample project couldn’t be saved. You may have view-only access.');
-        }
-        return;
-      }
-      Store.set({ ready: true });
-    };
-    db.doc('workspace/main').onSnapshot(s => {
-      if (s.exists) Store.set({ W: clone(s.data()) });
-      else if (!seeded) Store.set({ W: null });
-      gotW = true; ready();
-    }, fail);
-    db.collection('runs').onSnapshot(q => {
-      const n = {};
-      q.docs.forEach(d => { n[d.id] = clone(d.data()); });
-      const running = Store.state.running;
-      if (running && Store.state.runs[running.runId]) n[running.runId] = Store.state.runs[running.runId];
-      if (seeded && !Object.keys(n).length) return;
-      Store.set({ runs: n });
-      gotR = true; ready();
-    }, fail);
+  init() {
+    Store.set({ ...Store.load(), sample: null, ready: true });
+    subscribe('evals', () => { if (!Store.saving) Store.set(Store.load()); });
   },
 };
 
@@ -254,3 +168,14 @@ async function saveFile(filename, data) {
   try { await dl.save({ filename, data }); }
   catch (e) { if (e && e.code !== 'cancelled' && e.code !== 'declined') toast('The export didn’t complete.'); }
 }
+
+/* Files the report in the studio's document library. */
+function fileReport(W, md) {
+  const now = Date.now(), id = uid('doc');
+  write('documents', lib => ({ ...lib, docs: [{
+    id, _id: id, title: `AI quality report: ${W.feature.name}`, shortName: '', game: 'Studio', department: 'Production', category: lib.tax.categories[0].name, status: 'In review',
+    version: 1, pinned: false, link: '', ownerId: 'ceo', tags: ['ai', 'evaluation'], summary: 'Ship decision, scores and regressions from AI quality.', content: md, createdAt: now, updatedAt: now,
+  }, ...lib.docs] }), 'Filed an AI quality report');
+}
+
+export { LS_THEME, Store, Toasts, fileReport, saveFile, startRun, toast };

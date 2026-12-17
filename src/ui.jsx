@@ -1,12 +1,15 @@
+import React, { useState, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { FM_COLOR, FM_LABEL, TIER_LABEL } from './domain.js';
+import { LS_THEME, Store, Toasts } from './store.js';
+
 /* ui.jsx — presentational primitives shared by every view. */
 
-const { useState, useEffect, useMemo, useRef, useCallback, useSyncExternalStore } = React;
 
 const useStore = () => useSyncExternalStore(Store.subscribe, Store.snapshot);
 
 function useTheme() {
   const [theme, setTheme] = useState(() => {
-    try { return localStorage.getItem(LS_THEME) || 'system'; } catch (e) { return 'system'; }
+    try { return localStorage.getItem(LS_THEME) || 'light'; } catch (e) { return 'light'; }
   });
   useEffect(() => {
     const root = document.documentElement;
@@ -281,3 +284,5 @@ function CommandPalette({ open, onClose, commands }) {
     </div>
   );
 }
+
+export { Bar, Chip, CommandPalette, Drawer, Empty, FailureBar, FailureChip, FormDialog, Meter, Panel, ScoreBox, Segmented, Sparkline, TierChip, Tile, Toaster, ViewHead, useStore, useTheme };

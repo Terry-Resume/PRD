@@ -37,7 +37,7 @@ p{margin:0}
 .nav{background:var(--panel);border-right:1px solid var(--line);padding:16px 12px;overflow-y:auto;display:flex;flex-direction:column}
 .brand{display:flex;align-items:center;gap:9px;padding:2px 8px 18px;font-weight:700}
 .navgroup{margin-bottom:12px}
-.navgroup>span{display:block;font-size:.7rem;color:var(--muted);padding:0 10px 5px;text-transform:uppercase;letter-spacing:.07em}
+.navgroup>span{display:block;font-size:.7rem;color:var(--muted);padding:0 10px 5px;}
 .navbtn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:left;
   padding:7px 10px;border-radius:7px;cursor:pointer;color:var(--ink);transition:background .12s}
 .navbtn:hover{background:var(--sunk)}
@@ -109,7 +109,7 @@ p{margin:0}
 .fmleg span{display:flex;align-items:center;gap:5px}
 .spark{width:100%;max-width:240px;height:46px}
 .trend{margin-top:14px}
-.cap{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.cap{font-size:.72rem;color:var(--muted);margin-bottom:5px}
 
 .vcard{display:grid;grid-template-columns:238px minmax(0,1fr);gap:24px;align-items:start}
 .vbadge{border-radius:12px;padding:18px;text-align:center}
@@ -128,7 +128,7 @@ p{margin:0}
 
 .tblwrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.88rem}
-th{text-align:left;font-weight:600;color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;
+th{text-align:left;font-weight:600;color:var(--muted);font-size:.76rem;
   padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tbody tr:last-child td{border-bottom:0}
@@ -167,7 +167,7 @@ tr.rowlink:hover td{background:var(--sunk)}
 .anchors dd{margin:0;font-size:.82rem;color:var(--muted)}
 
 .matrix{display:grid;gap:3px;overflow-x:auto}
-.matrix .mh{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:4px 2px;text-align:center}
+.matrix .mh{font-size:.72rem;color:var(--muted);padding:4px 2px;text-align:center}
 .matrix .mh:first-child{text-align:left}
 .mcell{border:0;background:none;padding:3px 2px;border-radius:7px;cursor:pointer;display:grid;place-items:center}
 .mcell:hover{background:var(--sunk)}

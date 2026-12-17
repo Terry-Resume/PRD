@@ -1,3 +1,5 @@
+import React from 'react';
+
 /* domain.js — pure logic for the eval console. No DOM, no React. */
 
 const TIERS = [['critical', 'Critical'], ['standard', 'Standard'], ['edge', 'Edge case']];
@@ -225,3 +227,5 @@ function resultsCsv(W, run) {
   return [cols.join(','), ...rows].join('\n');
 }
 const goldenJsonl = W => W.cases.map(c => JSON.stringify({ id: c.id, scenario: c.scenario, tier: c.tier, input: c.input, expected: c.expected })).join('\n');
+
+export { FMODES, FM_COLOR, FM_LABEL, MODEL_TIERS, TIERS, TIER_LABEL, avg, casePass, clone, coverage, estCost, findCase, findVariant, fmtTime, gateChecks, goldenJsonl, improvements, judgePrompt, money, pct, plural, quantile, regressions, reportMarkdown, resultsCsv, runLabel, stats, uid, verdictOf, weightedScore };

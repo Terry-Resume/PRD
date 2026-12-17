@@ -1,3 +1,9 @@
+import React, { useState, useEffect } from 'react';
+import { reportMarkdown, verdictOf } from './domain.js';
+import { Store, toast } from './store.js';
+import { Chip, CommandPalette, FormDialog, Meter, Segmented, Toaster, useStore, useTheme } from './ui.jsx';
+import { Actions, Cases, Compare, Overview, Report, Rubric, RunDialog, Runs, Variants, baselineOf, latestOf } from './views.jsx';
+
 /* App.jsx — shell: navigation, top bar, run bar, command palette, routing. */
 
 const NAV = [
@@ -12,7 +18,7 @@ const Logo = () => (
   </svg>
 );
 
-function Sidebar({ W, runs, view, go, theme, setTheme, shared }) {
+function Sidebar({ W, runs, view, go, theme, setTheme }) {
   const counts = { cases: W.cases.length, variants: W.variants.length, runs: Object.keys(runs).length };
   return (
     <aside className="nav" aria-label="Views">
@@ -32,7 +38,7 @@ function Sidebar({ W, runs, view, go, theme, setTheme, shared }) {
       </nav>
       <div className="navfoot">
         <Segmented size="sm" value={theme} onChange={setTheme} options={[['light', 'Light'], ['dark', 'Dark'], ['system', 'Auto']]} />
-        <p className="small muted">{shared ? 'Shared with everyone who opens this page' : 'Saved in this browser'}</p>
+        <p className="small muted">Saved in this browser</p>
       </div>
     </aside>
   );
@@ -141,7 +147,7 @@ function App() {
   const View = { overview: Overview, cases: Cases, rubric: Rubric, variants: Variants, runs: Runs, compare: Compare, report: Report }[ui.view] || Overview;
   return (
     <div className="app">
-      <Sidebar W={W} runs={runs} view={ui.view} go={go} theme={theme} setTheme={setTheme} shared={st.shared} />
+      <Sidebar W={W} runs={runs} view={ui.view} go={go} theme={theme} setTheme={setTheme} />
       <div className="mainwrap">
         <RunBar running={st.running} />
         <TopBar W={W} runs={runs} sample={st.sample} onRun={openRun} onFeature={() => setFeatureDlg(true)} onPalette={() => setPalette(true)} />
@@ -155,5 +161,4 @@ function App() {
   );
 }
 
-Store.init();
-ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+export default App;
