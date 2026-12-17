@@ -1,3 +1,5 @@
+import React from 'react';
+
 /* domain.js — pure logic for the eval console. No DOM, no React. */
 
 const TIERS = [['critical', 'Critical'], ['standard', 'Standard'], ['edge', 'Edge case']];
@@ -213,7 +215,9 @@ function reportMarkdown(W, cand, base) {
 
 function resultsCsv(W, run) {
   if (!run) return '';
-  const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  // Model output, case text and rationales are untrusted. A cell that starts with = + - or @ is a formula in Excel and
+  // Sheets, so it gets a leading apostrophe; the rest is standard CSV quoting.
+  const q = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const cols = ['case_id', 'scenario', 'tier', 'input', 'expected', 'output', 'pass', ...W.criteria.map(c => c.id), 'failure_mode', 'rationale', 'latency_ms', 'human_label'];
   const rows = (run.results || []).map(r => {
     const c = findCase(W, r.caseId) || {};
@@ -223,3 +227,5 @@ function resultsCsv(W, run) {
   return [cols.join(','), ...rows].join('\n');
 }
 const goldenJsonl = W => W.cases.map(c => JSON.stringify({ id: c.id, scenario: c.scenario, tier: c.tier, input: c.input, expected: c.expected })).join('\n');
+
+export { FMODES, FM_COLOR, FM_LABEL, MODEL_TIERS, TIERS, TIER_LABEL, avg, casePass, clone, coverage, estCost, findCase, findVariant, fmtTime, gateChecks, goldenJsonl, improvements, judgePrompt, money, pct, plural, quantile, regressions, reportMarkdown, resultsCsv, runLabel, stats, uid, verdictOf, weightedScore };

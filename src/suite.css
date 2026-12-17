@@ -1,0 +1,14 @@
+/* Suite look: shared palette, type and spacing from the Studio tools design. */
+:root:not([data-theme="dark"]) {
+  --bg: var(--sr-paper); --panel: #fff; --sunk: #F2F4F8; --ink: var(--sr-ink); --muted: var(--sr-muted); --line: var(--sr-line); --accent: var(--sr-decide); --soft: #F6EBD6;
+  --ok: var(--sr-ok); --warn: var(--sr-warn); --bad: var(--sr-bad); --ok-soft: var(--sr-ok-soft); --warn-soft: var(--sr-warn-soft); --bad-soft: var(--sr-bad-soft); --shadow: none; color-scheme: light;
+}
+body { font-family: var(--sr-body); }
+h1, h2, h3 { font-family: var(--sr-display); font-weight: 700; letter-spacing: -.015em; }
+.nav { background: transparent; border-right: 0; }
+.nav .brand { display: none; }
+.navgroup > span { text-transform: none; letter-spacing: 0; font-size: .85rem; }
+.navbtn { min-height: 38px; border-radius: 8px; }
+.navbtn:hover, .navbtn[aria-current="page"] { background: var(--panel); }
+.top { background: var(--bg); border-bottom: 0; backdrop-filter: none; }
+.btn { min-height: 38px; font-weight: 600; border-radius: 8px; }

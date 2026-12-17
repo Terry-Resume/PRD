@@ -1,3 +1,9 @@
+import React, { useState, useMemo } from 'react';
+import { FM_LABEL, MODEL_TIERS, TIERS, TIER_LABEL, casePass, coverage, findCase, findVariant, fmtTime, goldenJsonl, improvements, money, pct, plural, regressions, reportMarkdown, resultsCsv, runLabel, stats, uid, verdictOf } from './domain.js';
+import { demoData } from './demo.js';
+import { Store, fileReport, saveFile, startRun, toast } from './store.js';
+import { Bar, Chip, Drawer, Empty, FailureBar, FailureChip, FormDialog, Panel, ScoreBox, Segmented, Sparkline, TierChip, Tile, ViewHead, useStore } from './ui.jsx';
+
 /* views.jsx — one component per page, plus the actions that write to the store. */
 
 const runsDesc = runs => Object.values(runs).sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)));
@@ -802,6 +808,7 @@ function Report({ W, runs }) {
       <ViewHead title="Report" desc="A shareable write-up of the latest run: the gate, the numbers, the regressions, and the method. Export it into your repo as docs/eval-report.md.">
         {st.sample && cand ? <button className="btn" onClick={analyze} disabled={busy}>{busy ? 'Writing…' : 'Draft the analysis with Claude'}</button> : null}
         <button className="btn" onClick={() => saveFile('eval-report.md', md)}>Export report</button>
+        <button className="btn" onClick={() => { fileReport(W, md); toast('Saved to Documents'); }}>Save to Documents</button>
         <button className="btn" onClick={() => saveFile('eval-results.csv', resultsCsv(W, cand))}>Results CSV</button>
         <button className="btn" onClick={() => saveFile('golden-set.jsonl', goldenJsonl(W))}>Golden set</button>
         <button className="btn pri" onClick={copy}>Copy markdown</button>
@@ -810,3 +817,5 @@ function Report({ W, runs }) {
     </>
   );
 }
+
+export { Actions, Cases, Compare, Overview, Report, Rubric, RunDialog, Runs, Variants, baselineOf, latestOf };

@@ -1,3 +1,5 @@
+import { uid } from './domain.js';
+
 /* demo.js — the sample project the console ships with, so the UI has a worked example. */
 
 function demoData(){
@@ -94,3 +96,5 @@ function demoData(){
   const RUNS0={};RUNS0[rb.id]=rb;RUNS0[rc.id]=rc;
   return {W:W0,RUNS:RUNS0};
 }
+
+export { demoData };

@@ -1,5 +1,6 @@
 {
-  "buildCommand": "node build.mjs",
-  "outputDirectory": "dist",
-  "rewrites": [{ "source": "/", "destination": "/verdict.html" }]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": false
+  }
 }
