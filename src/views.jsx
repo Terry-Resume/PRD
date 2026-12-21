@@ -177,9 +177,7 @@ function Overview({ W, runs, go, openRun }) {
   const covMax = Math.max(...Object.values(cov.sc), 1);
   return (
     <>
-      <ViewHead title={W.feature.name} desc={W.feature.desc}>
-        <button className="btn pri" onClick={openRun}>Run evaluation</button>
-      </ViewHead>
+      <ViewHead title="Overview" desc={W.feature.desc} />
       <div className="stack">
         <Panel className="gatepanel"
           title={<div><h2>Ship gate</h2><p className="small muted">{runLabel(W, cand)} · {s.n} cases · {fmtTime(cand.startedAt)}{cand.synthetic ? ' · sample data' : ''}</p></div>}

@@ -50,7 +50,35 @@ html, body { margin: 0; height: 100%; background: var(--sr-paper); color: var(--
 .sr-reset { min-height: 44px; padding: 0 18px; border: 1px solid var(--sr-line); border-radius: 8px; background: #fff; color: var(--sr-ink); font: 600 15px var(--sr-body); cursor: pointer; }
 .sr-recent :focus-visible { outline-color: var(--area); outline-offset: 2px; }
 
+.sr-tour-btn { background: rgba(255, 255, 255, .16); }
+.sr-banner { position: absolute; top: 100%; right: 12px; margin-top: 8px; max-width: 420px; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 10px; background: var(--sr-ink); color: #fff; font-size: 14px; box-shadow: 0 8px 24px rgba(27, 35, 64, .25); }
+.sr-banner span { flex: 1; }
+.sr-banner button { min-height: 36px; border: 0; border-radius: 8px; cursor: pointer; font: 600 14px var(--sr-body); }
+.sr-banner-go { padding: 0 12px; background: #fff; color: var(--sr-ink); white-space: nowrap; }
+.sr-banner-x { width: 36px; background: transparent; color: #fff; font-size: 20px; }
+.sr-tour { position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100dvh - var(--sr-bar)); overflow: auto; padding: 24px 28px 28px; background: var(--sr-paper); color: var(--sr-ink); border-bottom: 1px solid var(--sr-line); box-shadow: 0 12px 32px rgba(27, 35, 64, .18); }
+.sr-tour-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.sr-tour h2 { margin: 0; font: 700 28px/1.1 var(--sr-display); letter-spacing: -.015em; }
+.sr-tour h3 { margin: 20px 0 8px; font: 700 18px/1.2 var(--sr-display); }
+.sr-tour-lead { max-width: 760px; margin: 10px 0 0; font-size: 16px; }
+.sr-tour-note { max-width: 760px; color: var(--sr-muted); font-size: 14px; }
+.sr-tour a { color: var(--area); font-weight: 600; }
+.sr-tour-cols { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.3fr); gap: 32px; }
+.sr-steps { margin: 0; padding-left: 22px; }
+.sr-steps li { padding: 8px 0; border-top: 1px solid var(--sr-line); }
+.sr-steps span, .sr-steps a { display: block; }
+.sr-flows { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sr-flows th { text-align: left; color: var(--sr-muted); font-weight: 600; padding: 6px 8px 6px 0; }
+.sr-flows td { padding: 8px 8px 8px 0; border-top: 1px solid var(--sr-line); vertical-align: top; }
+.sr-flows td:first-child { font-weight: 600; white-space: nowrap; }
+.sr-tour :focus-visible { outline: 3px solid var(--area); outline-offset: 2px; }
+
 @media (max-width: 720px) {
+  .sr-tour-btn { font-size: 13px; }
+  .sr-latest { display: none; }
+  .sr-tour { padding: 18px 16px; }
+  .sr-tour-cols { grid-template-columns: 1fr; gap: 0; }
+  .sr-banner { left: 8px; right: 8px; max-width: none; }
   .sr-studio { display: none; }
   .sr-bar { padding: 0 8px; gap: 6px; }
   .sr-latest { font-size: 13px; }

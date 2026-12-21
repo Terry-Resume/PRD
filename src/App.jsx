@@ -55,9 +55,10 @@ function TopBar({ W, runs, sample, onRun, onFeature, onPalette }) {
       </button>
       <span className="sp" />
       {v ? <Chip tone={v.cls}>{v.v}</Chip> : null}
-      {sample === null ? <Chip tone="warn" title="Live model calls are unavailable in this view">Sampling off</Chip> : null}
       <button className="btn ghost kbd" onClick={onPalette} aria-label="Open commands">⌘K</button>
-      <button className="btn pri" onClick={() => onRun()}>Run evaluation</button>
+      {sample === null
+        ? <span className="small muted" title="Starting a run calls a model, which a static site cannot do">Saved runs only: no model access here</span>
+        : <button className="btn pri" onClick={() => onRun()}>Run evaluation</button>}
     </header>
   );
 }
@@ -100,7 +101,11 @@ function App() {
   const [palette, setPalette] = useState(false);
   const setUi = patch => setUiState(s => ({ ...s, ...patch }));
   const go = view => { setUi({ view, drawer: null }); const m = document.querySelector('.mainwrap'); if (m) m.scrollTop = 0; };
-  const openRun = variantId => setRunDlg({ variantId: variantId || null });
+  // The published site has no model access, so say so up front instead of opening a form that cannot run.
+  const openRun = variantId => {
+    if (st.sample === null) { toast('Running needs model access, which this published site does not have. The saved runs show what a run produces.'); return; }
+    setRunDlg({ variantId: variantId || null });
+  };
 
   /* keep the run bar's "time left" moving */
   const [, tick] = useState(0);
